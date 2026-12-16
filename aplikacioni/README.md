@@ -45,6 +45,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Import the GitHub repository in Vercel and set the following environment
+variables before deploying:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `DATABASE_URL`: a valid Neon PostgreSQL connection string.
+- `GITHUB_ID`: the OAuth client ID from the GitHub OAuth application.
+- `GITHUB_SECRET`: the OAuth client secret from the GitHub OAuth application.
+- `NEXTAUTH_URL`: the production URL, for example `https://your-project.vercel.app`.
+- `NEXTAUTH_SECRET`: a long random secret.
+
+Configure the GitHub OAuth callback URL as
+`https://your-project.vercel.app/api/auth/callback/github`, then deploy with
+the repository root set to `aplikacioni`.

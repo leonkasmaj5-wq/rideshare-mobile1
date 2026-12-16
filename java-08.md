@@ -19,6 +19,8 @@ Hapat: Verifikova manifestin, Service Worker-in dhe rrugën `/offline.html`, pas
 
 Rezultati real: Faqja kryesore dhe `/offline.html` përgjigjen me HTTP 200. `/api/udhetimet` lokalisht përgjigjet me HTTP 503 sepse kredenciali aktual i `DATABASE_URL` refuzohet nga Neon (`password authentication failed`). PWA mbetet e disponueshme për lexim offline, ndërsa deploy-i final kërkon kredenciale të rinovuar të databazës dhe variablat e GitHub/Vercel.
 
+Për deploy: repository-tani përmban `.env.example` dhe udhëzimet për variablat e Vercel dhe callback-un e GitHub OAuth në `aplikacioni/README.md`. Vercel deployment nuk u ekzekutua nga kjo mjedis sepse nuk kishte asnjë autorizim Vercel aktiv.
+
 ## Ku gjendet puna
 Linku i repository-t: https://github.com/leonkasmaj5-wq/rideshare-mobile1
 
