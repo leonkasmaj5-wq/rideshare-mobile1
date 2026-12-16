@@ -9,6 +9,14 @@ export default function Home() {
   const [trips, setTrips] = useState<Udhëtim[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+
+  const filteredTrips = trips.filter((trip) => {
+    const searchText = `${trip.nisja} ${trip.destinacioni} ${trip.vendtakimi}`.toLocaleLowerCase("sq");
+    const matchesQuery = searchText.includes(query.trim().toLocaleLowerCase("sq"));
+    return matchesQuery && (!onlyAvailable || trip.vende > 0);
+  });
 
   useEffect(() => {
     async function loadTrips() {
@@ -52,6 +60,29 @@ export default function Home() {
         </p>
       </section>
 
+      <section className="mb-6 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm" aria-label="Filtro udhëtimet">
+        <label htmlFor="trip-search" className="mb-2 block text-sm font-bold text-zinc-800">
+          Kërko nisjen, destinacionin ose vendtakimin
+        </label>
+        <input
+          id="trip-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="p.sh. Prishtinë"
+          className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-zinc-950 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+        />
+        <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
+          <input
+            type="checkbox"
+            checked={onlyAvailable}
+            onChange={(event) => setOnlyAvailable(event.target.checked)}
+            className="size-4 accent-blue-700"
+          />
+          Shfaq vetëm udhëtimet me vende të lira
+        </label>
+      </section>
+
       {loading && (
         <p role="status" className="rounded-2xl border border-zinc-200 p-6 text-zinc-600">
           Po ngarkohen udhëtimet...
@@ -67,8 +98,13 @@ export default function Home() {
           Nuk ka udhëtime të publikuara për momentin.
         </p>
       )}
+      {!loading && !error && trips.length > 0 && filteredTrips.length === 0 && (
+        <p role="status" className="rounded-2xl border border-zinc-200 p-6 text-zinc-600">
+          Nuk u gjet asnjë udhëtim për këto filtra.
+        </p>
+      )}
       <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Udhëtimet e disponueshme">
-        {trips.map((trip) => (
+        {filteredTrips.map((trip) => (
           <KartaUdhetimi key={trip.id} trip={trip} />
         ))}
       </section>
