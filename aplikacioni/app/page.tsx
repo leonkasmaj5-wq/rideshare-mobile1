@@ -1,69 +1,77 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import Hyrja from "@/components/Hyrja";
+import KartaUdhetimi, { Udhëtim } from "@/components/KartaUdhetimi";
 
 export default function Home() {
+  const [trips, setTrips] = useState<Udhëtim[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadTrips() {
+      try {
+        const response = await fetch("/api/udhetimet", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Dështoi ngarkimi");
+        setTrips(data.trips);
+      } catch {
+        setError("Lista nuk u ngarkua. Provo të rifreskosh faqen.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadTrips();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">
+      <nav className="mb-10 flex items-center justify-between" aria-label="Navigimi kryesor">
+        <Link href="/" className="text-xl font-bold tracking-tight text-blue-700">
+          RideShare AAB
+        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/offline.html" className="text-sm font-semibold text-zinc-600">
+            Offline
+          </Link>
+          <Hyrja />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </nav>
+
+      <section className="mb-8 max-w-2xl">
+        <p className="mb-2 text-sm font-bold uppercase tracking-[0.2em] text-blue-600">
+          Udhëtim i sigurt
+        </p>
+        <h1 className="text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl">
+          Gjej udhëtimin tënd
+        </h1>
+        <p className="mt-4 text-lg text-zinc-600">
+          Zgjidh një udhëtim nga lista dhe shiko detajet përpara kërkesës së vendit.
+        </p>
+      </section>
+
+      {loading && (
+        <p role="status" className="rounded-2xl border border-zinc-200 p-6 text-zinc-600">
+          Po ngarkohen udhëtimet...
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700">
+          {error}
+        </p>
+      )}
+      {!loading && !error && trips.length === 0 && (
+        <p className="rounded-2xl border border-zinc-200 p-6 text-zinc-600">
+          Nuk ka udhëtime të publikuara për momentin.
+        </p>
+      )}
+      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Udhëtimet e disponueshme">
+        {trips.map((trip) => (
+          <KartaUdhetimi key={trip.id} trip={trip} />
+        ))}
+      </section>
+    </main>
   );
 }
