@@ -12,7 +12,7 @@ Rezultati real: ESLint përfundoi pa gabime dhe projekti nuk ka më problemin e 
 ### Prova 2: Build-i i prodhimit
 Hapat: Ekzekutova `npm run build` në projektin Next.js dhe kontrollova të gjitha rrugët e krijuara.
 
-Rezultati real: Kompilimi dhe kontrolli i TypeScript përfunduan me sukses; Next.js gjeneroi faqen kryesore, panelin, API-në e udhëtimeve dhe rrugët e autentifikimit. Build-i u ndal në kontrollin përfundimtar për shkak të një paralajmërimi sigurie të Next.js për versionin aktual.
+Rezultati real: Versioni fillestar përfundoi kompilimin dhe kontrollin e TypeScript, por Next.js paralajmëroi për një cenueshmëri sigurie. Pas përditësimit në Next.js 16.5.2, build-i i prodhimit përfundoi me sukses dhe gjeneroi faqen kryesore, panelin, API-në e udhëtimeve dhe rrugët e autentifikimit.
 
 ### Prova 3: Autentifikimi dhe API
 Hapat: Korrigjova rrugën `/api/auth/[...nextauth]`, shtova provider-in GitHub dhe përputha API-në `/api/udhetimet` me funksionin aktual `getUdhetimet`.
@@ -30,9 +30,12 @@ Skedarët e përditësuar:
 - `aplikacioni/components/Hyrja.tsx`
 - `aplikacioni/components/Autentifikimi.tsx`
 - `aplikacioni/app/layout.tsx`
+- `aplikacioni/package.json`
+- `aplikacioni/package-lock.json`
+- `aplikacioni/next.config.ts`
 
 ## Çfarë mbetet për përmirësim
-Versioni aktual i Next.js ka një paralajmërim sigurie dhe duhet përditësuar. Pas përditësimit rekomandohet një testim i plotë me autentifikim GitHub, testimi i rezervimit të vendeve dhe deploy-i final në Vercel me variablat e mjedisit të konfiguruara.
+Pas përditësimit të Next.js në 16.5.2 rekomandohet një testim i plotë me autentifikim GitHub, testimi i rezervimit të vendeve dhe deploy-i final në Vercel me variablat e mjedisit të konfiguruara.
 
 ## Ndihma nga AI (Artificial Intelligence - inteligjencë artificiale)
 Kontrolli i lint/build-it, korrigjimi i rregullave të API-së dhe autentifikimit u realizuan me ndihmën e AI. Testimi i funksionaliteteve në mjedisin lokal dhe dërgimi final në GitHub do të kryhen nga unë.
