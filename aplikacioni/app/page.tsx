@@ -11,12 +11,16 @@ export default function Home() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [sortBy, setSortBy] = useState<"ora" | "vende">("ora");
 
   const filteredTrips = trips.filter((trip) => {
     const searchText = `${trip.nisja} ${trip.destinacioni} ${trip.vendtakimi}`.toLocaleLowerCase("sq");
     const matchesQuery = searchText.includes(query.trim().toLocaleLowerCase("sq"));
     return matchesQuery && (!onlyAvailable || trip.vende > 0);
   });
+  const sortedTrips = [...filteredTrips].sort((a, b) =>
+    sortBy === "ora" ? a.ora.localeCompare(b.ora) : b.vende - a.vende,
+  );
 
   useEffect(() => {
     async function loadTrips() {
@@ -81,6 +85,20 @@ export default function Home() {
           />
           Shfaq vetëm udhëtimet me vende të lira
         </label>
+        <div className="mt-4">
+          <label htmlFor="trip-sort" className="mb-2 block text-sm font-bold text-zinc-800">
+            Rendit sipas
+          </label>
+          <select
+            id="trip-sort"
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value === "vende" ? "vende" : "ora")}
+            className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-zinc-950 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 sm:w-auto"
+          >
+            <option value="ora">Orës së nisjes</option>
+            <option value="vende">Vendeve të lira</option>
+          </select>
+        </div>
       </section>
 
       {loading && (
@@ -103,8 +121,13 @@ export default function Home() {
           Nuk u gjet asnjë udhëtim për këto filtra.
         </p>
       )}
+      {!loading && !error && filteredTrips.length > 0 && (
+        <p className="mb-4 text-sm text-zinc-600" aria-live="polite">
+          U gjetën {filteredTrips.length} udhëtime.
+        </p>
+      )}
       <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Udhëtimet e disponueshme">
-        {filteredTrips.map((trip) => (
+        {sortedTrips.map((trip) => (
           <KartaUdhetimi key={trip.id} trip={trip} />
         ))}
       </section>
